@@ -27,6 +27,43 @@ local BikeController = {}
 local yaw = 0
 local driveConn = nil
 local visualPitch = {} -- [Model] = ângulo suavizado
+local wheelWelds = {} -- [Model] = { Weld } (rodas que giram, de BikeArt)
+local wheelSpin = {} -- [Model] = ângulo acumulado das rodas
+local wheelScan = {} -- [Model] = os.clock() da última busca
+
+-- Gira as rodas de acordo com a velocidade (só visual)
+local function spinWheels(model, chassis, dt)
+	local welds = wheelWelds[model]
+	if not welds or (#welds == 0 and os.clock() - (wheelScan[model] or 0) > 2) then
+		welds = {}
+		for _, d in ipairs(model:GetDescendants()) do
+			if d:IsA("Weld") and d.Name == "SpinWeld" then
+				table.insert(welds, d)
+			end
+		end
+		wheelWelds[model] = welds
+		wheelScan[model] = os.clock()
+	end
+	if #welds == 0 then
+		return
+	end
+	local speed
+	if model == ClientState.Bike then
+		speed = ClientState.Speed
+	else
+		speed = chassis.AssemblyLinearVelocity:Dot(chassis.CFrame.LookVector)
+	end
+	local radius = welds[1]:GetAttribute("Radius") or 1.1
+	local angle = ((wheelSpin[model] or 0) - speed / radius * dt) % (math.pi * 2)
+	wheelSpin[model] = angle
+	local spin = CFrame.Angles(angle, 0, 0)
+	for _, weld in ipairs(welds) do
+		local base = weld:GetAttribute("BaseC0")
+		if base then
+			weld.C0 = base * spin
+		end
+	end
+end
 
 local function stopDriving()
 	if driveConn then
@@ -155,10 +192,20 @@ local function updateVisuals(dt)
 			visualPitch[model] = angle
 			weld.C0 = baseC0 * CFrame.Angles(angle * MAX_PITCH, 0, roll)
 		end
+		if chassis then
+			spinWheels(model, chassis, dt)
+		end
 	end
 	for model in pairs(visualPitch) do
 		if not model.Parent then
 			visualPitch[model] = nil
+		end
+	end
+	for model in pairs(wheelWelds) do
+		if not model.Parent then
+			wheelWelds[model] = nil
+			wheelSpin[model] = nil
+			wheelScan[model] = nil
 		end
 	end
 end

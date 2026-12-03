@@ -104,7 +104,7 @@ Se mudar a fórmula do grau em `WheelieController.lua`, mude igual em `tools/sim
 |---|---|---|
 | Mapa | `workspace.Map` + `workspace.Plots` | Se `Plots` existir, o placeholder não é criado. Cada terreno: `Model` com `PrimaryPart` **Base** (80×80) com a frente (`LookVector`) virada para a avenida |
 | Itens da oficina | `ServerStorage.TycoonItems.<Id>` | `Model` com `PrimaryPart`; é posicionado no `Offset` do item em `TycoonItems.lua` |
-| Motos | `ServerStorage.BikeModels.<BikeId>` | `Model` com `PrimaryPart` no **eixo traseiro**, frente para −Z. Opcional: `VehicleSeat` chamado `DriverSeat` |
+| Motos | `ServerStorage.BikeModels.<BikeId>` (sem modelo, usa o visual de `BikeArt.lua`) | `Model` com `PrimaryPart` no **eixo traseiro**, frente para −Z. Opcional: `VehicleSeat` chamado `DriverSeat` |
 | HUD | `client/Controllers/HUD.lua` | Tudo criado por código; dá para trocar por uma ScreenGui pronta |
 
 ## O que falta para o MVP (checklist do GDD)

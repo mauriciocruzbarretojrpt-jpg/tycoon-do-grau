@@ -19,7 +19,9 @@ Etapa 4 (monetização) depende do usuário: `GUIA-MONETIZACAO.md`.
 - `src/shared` (ReplicatedStorage.Shared): `Config/` (Bikes, TycoonItems, Economy,
   Monetization), `Locale` (PT/EN), `Format`, `Remotes` (servidor cria, cliente espera).
 - `src/server`: `init.server.lua` chama Init na ordem Data → Monetization → Tycoon → Bike → Wheelie.
-  MapBuilder cria mapa provisório só se não houver `workspace.Map`/`Plots`.
+  MapBuilder cria mapa provisório (colorido, + iluminação) só se não houver `workspace.Map`/`Plots`.
+  BikeArt monta o visual de cada moto pelo campo `Style` de `Bikes.lua`; rodas giram pelo
+  Weld `SpinWeld` (BikeController). `ServerStorage.BikeModels.<Id>` substitui o visual.
 - `src/client`: Controllers (BikeController, WheelieController, HUD, ButtonLabels, RagdollClient)
   + `ClientState`.
 - Moto arcade: chassis invisível com LinearVelocity (Plane) + AlignOrientation; o grau é
@@ -40,6 +42,10 @@ Etapa 4 (monetização) depende do usuário: `GUIA-MONETIZACAO.md`.
 - Depois que o Dev 2 tiver arte no Team Create, **não publique** o `.rbxlx` do build-place
   por cima (apaga a arte). Código entra via Rojo.
 - Grau no teclado: ler `IsKeyDown` a cada frame (contar eventos de tecla falhava).
+- Ver as motos no Studio: no Play, aba Servidor, barra de comandos com
+  `require(game.ServerScriptService.Server.Services.BikeService).Build(player, id, cframe)`
+  e `workspace.CurrentCamera.CFrame = ...` (Enter só quebra linha: clique em Correr).
+- Material `Fabric` em peças pequenas parece "peludo": use SmoothPlastic.
 - Câmera: `CameraSubject = humanoid` (seguir o banco que empina jogava a câmera pro céu).
 
 ## Testar no Studio com computer use (Windows)

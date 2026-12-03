@@ -14,7 +14,7 @@
 	(BikeController). O ângulo do grau é replicado pelo atributo "Pitch".
 
 	Arte: se existir ServerStorage.BikeModels.<BikeId> (Model cujo PrimaryPart
-	fica no eixo traseiro, frente para -Z), ele substitui o visual placeholder.
+	fica no eixo traseiro, frente para -Z), ele substitui o visual procedural de BikeArt.lua.
 	Se o modelo tiver um VehicleSeat chamado "DriverSeat", ele é usado.
 ]]
 
@@ -28,6 +28,7 @@ local Remotes = require(Shared.Remotes)
 
 local DataService = require(script.Parent.DataService)
 local TycoonService = require(script.Parent.TycoonService)
+local BikeArt = require(script.Parent.BikeArt)
 
 local BikeService = {}
 
@@ -61,58 +62,6 @@ local function weldTo(part0, part1)
 	w.Part0 = part0
 	w.Part1 = part1
 	w.Parent = part1
-end
-
--- Visual placeholder: offsets relativos ao Pivot (eixo traseiro), frente = -Z
-local function buildPlaceholderVisual(visual, pivot, cfg, s)
-	local pcf = pivot.CFrame
-	local color = cfg.Color
-	local metal = Color3.fromRGB(60, 60, 65)
-	local function add(name, size, offset, partColor, material, shape)
-		local p = newPart(visual, {
-			Name = name,
-			Size = size * s,
-			CFrame = pcf * offset,
-			Color = partColor,
-			Material = material or Enum.Material.SmoothPlastic,
-			Massless = true,
-		})
-		if shape then
-			p.Shape = shape
-		end
-		weldTo(pivot, p)
-		return p
-	end
-	add("RearWheel", Vector3.new(0.7, 2.2, 2.2), CFrame.new(0, 0, 0), Color3.fromRGB(20, 20, 20), Enum.Material.Fabric, Enum.PartType.Cylinder)
-	add("FrontWheel", Vector3.new(0.6, 2.2, 2.2), CFrame.new(0, 0, -4.4 * s), Color3.fromRGB(20, 20, 20), Enum.Material.Fabric, Enum.PartType.Cylinder)
-	add("Frame", Vector3.new(0.5, 0.5, 4.2), CFrame.new(0, 0.9 * s, -2.2 * s), metal, Enum.Material.Metal)
-	add("Tank", Vector3.new(1.2, 0.9, 1.6), CFrame.new(0, 1.7 * s, -2.9 * s), color)
-	add("Fork", Vector3.new(0.3, 2.4, 0.3), CFrame.new(0, 1.1 * s, -4.2 * s) * CFrame.Angles(math.rad(-15), 0, 0), metal, Enum.Material.Metal)
-	add("Handlebar", Vector3.new(2.2, 0.25, 0.25), CFrame.new(0, 2.3 * s, -3.9 * s), metal, Enum.Material.Metal)
-	add("Headlight", Vector3.new(0.7, 0.5, 0.3), CFrame.new(0, 1.9 * s, -4.5 * s), Color3.fromRGB(255, 250, 210), Enum.Material.Neon)
-	add("Tail", Vector3.new(0.9, 0.5, 1.6), CFrame.new(0, 1.6 * s, -0.2 * s), color)
-	add("Placa", Vector3.new(1, 0.6, 0.1), CFrame.new(0, 1.2 * s, 0.7 * s), Color3.fromRGB(240, 240, 240))
-	local exhaust = add("Exhaust", Vector3.new(0.35, 0.35, 1.8), CFrame.new(0.6 * s, 0.6 * s, -0.5 * s), Color3.fromRGB(180, 180, 185), Enum.Material.Metal)
-	local att = Instance.new("Attachment")
-	att.Name = "ExhaustTip"
-	att.Position = Vector3.new(0, 0, 0.9 * s)
-	att.Parent = exhaust
-
-	local seat = newPart(visual, {
-		ClassName = "VehicleSeat",
-		Name = "DriverSeat",
-		Size = Vector3.new(1.2, 0.4, 2) * s,
-		CFrame = pcf * CFrame.new(0, 1.7 * s, -1.4 * s),
-		Color = Color3.fromRGB(30, 30, 30),
-		Massless = true,
-		CanCollide = false,
-		MaxSpeed = 0,
-		Torque = 0,
-		TurnSpeed = 0,
-		HeadsUpDisplay = false,
-	})
-	weldTo(pivot, seat)
-	return seat
 end
 
 local function buildCustomVisual(visual, pivot, art)
@@ -220,7 +169,7 @@ function BikeService.Build(player, bikeId, spawnCFrame)
 	end
 	if not seat then
 		if not art then
-			seat = buildPlaceholderVisual(visual, pivot, cfg, s)
+			seat = BikeArt.Build(visual, pivot, cfg, s, player.UserId)
 		else
 			seat = newPart(visual, {
 				ClassName = "VehicleSeat", Name = "DriverSeat",

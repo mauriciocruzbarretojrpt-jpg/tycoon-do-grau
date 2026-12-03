@@ -61,10 +61,18 @@ Falta (na sua conta):
 - [ ] Criar os 4 Game Passes e os 5 Developer Products; colar os IDs
 - [ ] Testar cada compra (no Studio as compras são de teste e não cobram)
 
-## Etapa 5: Arte (Dev 2)
-- [ ] Mapa final em `workspace.Map` / `workspace.Plots` (regras no README)
-- [ ] Modelos dos itens em `ServerStorage.TycoonItems`
-- [ ] Modelos das motos em `ServerStorage.BikeModels`
+## Etapa 5: Arte
+Primeira passada feita por código (vale até o Dev 2 trocar por modelos próprios):
+- [x] Motos procedurais em `BikeArt.lua`: um estilo por moto (scooter, rua, esportiva,
+      trilha, naked, superesportiva VIP), rodas com aro e raios que **giram** com a
+      velocidade, tanque arredondado, faróis neon com luz, placa "GRA…", cores em `Bikes.lua`
+- [x] Mapa provisório colorido (`MapBuilder.lua`): prédios com lojas e toldos, palmeiras,
+      postes, bandeirinhas, faixas de pedestre, zebrado, lombadas amarelo/preto,
+      arcos "OFICINA N", outdoor nas praças, morros no horizonte
+- [x] Iluminação de fim de tarde (saturação, bloom no neon, nuvens), só com o mapa provisório
+- [ ] Itens da oficina ainda são blocos (`TycoonItems.lua` / `ServerStorage.TycoonItems`)
+- [ ] Desempenho no celular real: o mapa tem ~3 mil peças ancoradas; conferir FPS
+- [ ] (Dev 2) Modelos finais em `ServerStorage.BikeModels` e mapa em `workspace.Map`/`Plots`
 - [ ] HUD final (cores, ícones, fonte)
 
 ## Etapa 6: Lançamento
