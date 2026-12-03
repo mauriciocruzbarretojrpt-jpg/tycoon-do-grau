@@ -1,0 +1,9 @@
+# Arquivos do jogo gerados por tools/build-place.js (recrie com: node tools/build-place.js)
+*.rbxlx
+*.rbxl
+*.lock
+
+# Node / sistema
+node_modules/
+.DS_Store
+Thumbs.db
